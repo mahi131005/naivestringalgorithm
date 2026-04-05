@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Naive String Matching Algorithm</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link href="style.css" rel="stylesheet" />
+</head>
+<body class="min-h-screen text-white p-6">
+
+  <!-- Header -->
+  <div class="max-w-4xl mx-auto">
+    <div class="text-center mb-8">
+      <h1 class="text-4xl font-extrabold text-indigo-400 mb-1 tracking-tight">🔍 Naive String Matching</h1>
+      <p class="text-slate-400 text-sm">Step-by-step visual simulation of the Naive String Search Algorithm</p>
+    </div>
+
+    <!-- Input Section -->
+    <div class="bg-slate-800 rounded-2xl p-6 mb-6 border border-slate-700 shadow-xl">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+        <div>
+          <label class="block text-sm text-slate-400 mb-1 font-semibold uppercase tracking-widest">Text</label>
+          <input id="textInput" type="text" value="AABAACAADAABAABA"
+            class="w-full bg-slate-900 border border-slate-600 rounded-lg px-4 py-2 text-white text-lg font-mono focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 tracking-widest"/>
+        </div>
+        <div>
+          <label class="block text-sm text-slate-400 mb-1 font-semibold uppercase tracking-widest">Pattern</label>
+          <input id="patternInput" type="text" value="AABA"
+            class="w-full bg-slate-900 border border-slate-600 rounded-lg px-4 py-2 text-white text-lg font-mono focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 tracking-widest"/>
+        </div>
+      </div>
+
+      <!-- Speed Control -->
+      <div class="flex items-center gap-3 mb-4">
+        <span class="text-slate-400 text-sm font-semibold uppercase tracking-widest">Speed:</span>
+        <button onclick="setSpeed(800)" id="btn-slow" class="speed-btn active px-3 py-1 rounded-lg text-sm bg-slate-700 text-slate-300 border border-slate-600 transition">Slow</button>
+        <button onclick="setSpeed(400)" id="btn-med" class="speed-btn px-3 py-1 rounded-lg text-sm bg-slate-700 text-slate-300 border border-slate-600 transition">Medium</button>
+        <button onclick="setSpeed(150)" id="btn-fast" class="speed-btn px-3 py-1 rounded-lg text-sm bg-slate-700 text-slate-300 border border-slate-600 transition">Fast</button>
+      </div>
+
+      <!-- Buttons -->
+      <div class="flex gap-3 flex-wrap">
+        <button onclick="startSimulation()" id="startBtn"
+          class="bg-indigo-600 hover:bg-indigo-500 text-white font-bold px-6 py-2 rounded-lg transition shadow-lg">
+          ▶ Start
+        </button>
+        <button onclick="resetSimulation()" 
+          class="bg-slate-700 hover:bg-slate-600 text-white font-bold px-6 py-2 rounded-lg transition">
+          ↺ Reset
+        </button>
+      </div>
+    </div>
+
+    <!-- Visualization Section -->
+    <div class="bg-slate-800 rounded-2xl p-6 mb-6 border border-slate-700 shadow-xl">
+      <h2 class="text-indigo-300 font-bold text-lg mb-4 uppercase tracking-widest">Visualization</h2>
+
+      <!-- Index Labels -->
+      <div class="mb-1">
+        <div class="flex flex-wrap" id="indexLabels"></div>
+      </div>
+
+      <!-- Text Row -->
+      <div class="mb-2">
+        <span class="text-xs text-slate-500 uppercase tracking-widest block mb-1">Text</span>
+        <div class="flex flex-wrap" id="textDisplay"></div>
+      </div>
+
+      <!-- Pattern Row -->
+      <div class="mb-4">
+        <span class="text-xs text-slate-500 uppercase tracking-widest block mb-1">Pattern</span>
+        <div class="flex flex-wrap items-center" id="patternDisplay"></div>
+      </div>
+
+      <!-- Current Step Info -->
+      <div id="stepInfo" class="bg-slate-900 rounded-xl p-4 border border-slate-700 min-h-[60px] flex items-center">
+        <p class="text-slate-400 text-sm italic">Press <span class="text-indigo-400 font-bold">Start</span> to begin the simulation...</p>
+      </div>
+    </div>
+
+    <!-- Stats + Log -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+      <div class="bg-slate-800 rounded-2xl p-5 border border-slate-700 text-center shadow">
+        <div class="text-3xl font-extrabold text-yellow-400" id="compCount">0</div>
+        <div class="text-slate-400 text-sm mt-1">Comparisons</div>
+      </div>
+      <div class="bg-slate-800 rounded-2xl p-5 border border-slate-700 text-center shadow">
+        <div class="text-3xl font-extrabold text-green-400" id="matchCount">0</div>
+        <div class="text-slate-400 text-sm mt-1">Matches Found</div>
+      </div>
+      <div class="bg-slate-800 rounded-2xl p-5 border border-slate-700 text-center shadow">
+        <div class="text-3xl font-extrabold text-red-400" id="mismatchCount">0</div>
+        <div class="text-slate-400 text-sm mt-1">Mismatches</div>
+      </div>
+    </div>
+
+    <!-- Log -->
+    <div class="bg-slate-800 rounded-2xl p-6 border border-slate-700 shadow-xl">
+      <h2 class="text-indigo-300 font-bold text-lg mb-3 uppercase tracking-widest">Step Log</h2>
+      <div id="logContainer" class="space-y-1 max-h-56 overflow-y-auto pr-1">
+        <p class="text-slate-500 italic text-sm">Log will appear here...</p>
+      </div>
+    </div>
+
+    <!-- Legend -->
+    <div class="mt-6 flex flex-wrap gap-4 justify-center">
+      <div class="flex items-center gap-2"><div class="w-5 h-5 rounded bg-yellow-400"></div><span class="text-slate-400 text-sm">Comparing</span></div>
+      <div class="flex items-center gap-2"><div class="w-5 h-5 rounded bg-green-500"></div><span class="text-slate-400 text-sm">Match</span></div>
+      <div class="flex items-center gap-2"><div class="w-5 h-5 rounded bg-red-500"></div><span class="text-slate-400 text-sm">Mismatch</span></div>
+      <div class="flex items-center gap-2"><div class="w-5 h-5 rounded bg-indigo-500"></div><span class="text-slate-400 text-sm">Pattern Found</span></div>
+      <div class="flex items-center gap-2"><div class="w-5 h-5 rounded bg-slate-700 border border-slate-500"></div><span class="text-slate-400 text-sm">Unvisited</span></div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
